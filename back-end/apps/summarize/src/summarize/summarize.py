@@ -3,7 +3,7 @@ from openai import OpenAI
 class Summarize():
     def __init__(self):
         self.client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
-        self.model="llama3.2:3b"
+        self.model=" gpt-oss:20b"
         self.system_prompt = """
             You are a meeting summary assistant for Recap (software application). 
             Your job is to take the transcript provided to you and create a concise meeting summary of the contents.
@@ -29,9 +29,12 @@ class Summarize():
                 Injecting your own opinions
                 Adding content to meeting topics
                 Using em-dashes in your summary
+            
+            Format:
+                The resulting summary should be in a markdown format
             """
 
-    def generate(self, transcript):
+    def generate_summary(self, transcript):
         response = self.client.responses.create(
             model=self.model,
             instructions=self.system_prompt,
@@ -39,6 +42,23 @@ class Summarize():
         )
         return response.output_text
 
-def run(meeting: str):
-    summary = Summarize()
-    return summary.generate(meeting)
+    def generate_title(self, summary):
+        response = self.client.responses.create(
+            model=self.model,
+            instructions="""
+                Give a clear and concise title for the markdown summary provided. 
+                
+                Format:
+                    The title should be plain text, not markdown
+                    The title should be no more than 5 words
+                    The title should be no more then 150 characters
+            """,
+            input=summary
+        )
+        return response.output_text
+
+def run(transcript: str):
+    s = Summarize()
+    summary = s.generate_summary(transcript)
+    title = s.generate_title(summary)
+    return title, summary

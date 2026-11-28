@@ -1,28 +1,31 @@
 import typer
 from transcribe import run
-from typing import BinaryIO
+from pathlib import Path
+import io
+import sys
 
 app = typer.Typer()
 
 @app.command()
 def main(
-    audio_path: BinaryIO = typer.Argument(
-        ...,
+    audio_path: Path | None = typer.Argument(
+        None,
         exists=True,
         file_okay=True,
-        dir_okay=True,
+        dir_okay=False,
         readable=True,
         resolve_path=True,
         )
-):
-    if audio_path.suffix.lower() != ".mp3":
-        typer.echo(f"Error: File must be .mp3", err=True)
-        raise typer.Exit(code=1)
+    ):
     
-    typer.echo(f"Transcribing {audio_path}")
-    typer.echo(f"Processing...")
-    with open(audio_path, "rb") as f:
-        run(f)
+    if audio_path is None:
+        typer.echo("Transcribing from stdin", err=True)
+        audio = io.BytesIO(sys.stdin.buffer.read())
+        typer.echo(run(audio))
+    else:
+        typer.echo(f"Transcribing {audio_path}", err=True)
+        with audio_path.open("rb") as f:
+            typer.echo(run(f))
 
 if __name__ == "__main__":
     app()

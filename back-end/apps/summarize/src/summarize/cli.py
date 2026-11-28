@@ -7,10 +7,14 @@ app = typer.Typer()
 
 @app.command()
 def main(
-    transcript: str |
-    None = typer.Argument(None)
+    transcript: str | None = typer.Argument(None)
     ):
 
     if transcript is None:
         transcript = sys.stdin.read()
-    typer.echo(run(transcript))
+
+    assert transcript is not None
+    typer.echo(f"Summarizing...", err=True)
+    title, summary = run(transcript)
+    typer.echo(f"# {title}\n")
+    typer.echo(summary)
