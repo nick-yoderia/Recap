@@ -1,43 +1,50 @@
 import subprocess
-import puremagic
+import tempfile
+import shutil
+import os
 from typing import BinaryIO
 import io
 
 def run (file_stream: BinaryIO) -> BinaryIO:
-    # Read chunk of stream to check MIME type
-    header_chunk = file_stream.read(2048)
-    file_stream.seek(0)
-    
-    try:
-        mime_type = puremagic.from_string(header_chunk, mime=True)
-    except puremagic.PureError:
-        raise ValueError("Could not identify file type. Valid audio and video formats only.")
+    # Save the upload to a temp file. ffprobe/ffmpeg need a seekable file
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        input_path = os.path.join(tmp_dir, "input")
+        with open(input_path, "wb") as f:
+            shutil.copyfileobj(file_stream, f)
 
-    # Validate MIME is video or audio
-    allowed_mimes = {"audio/mpeg", "video/mp4", "audio/mp4", "audio/wav", "audio/x-wav", "audio/x-m4a", "video/webm", "audio/webm"}
-    if mime_type not in allowed_mimes:
-        raise ValueError(f"Invalid file type: {mime_type}. Valid audio and video formats only.")
-    
-    # Save BinaryIO stream so ffmpeg can process it 
-    file_stream.seek(0)
+        # Let ffprobe validate the file.
+        # Accept anything ffmpeg can read, as long as it has an audio track.
+        probe = subprocess.run(
+            ["ffprobe", 
+             "-v", "error",
+             "-select_streams", "a",
+             "-show_entries", "stream=index",
+             "-of", "csv=p=0",
+             input_path],
+            capture_output=True,
+            text=True,
+        )
+        if probe.returncode != 0:
+            raise ValueError("Could not read file. Valid audio and video formats only.")
+        if not probe.stdout.strip():
+            raise ValueError("File has no audio track.")
 
-    command = ["ffmpeg", "-y", 
-                   "-i", "pipe:0",
-                   "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", # normalize volume levels
-                   "-ar", "16000", # standarize to 16 kHz audio (standard for models)
-                   "-ac", "1", # make audio mono
-                   "-f", "wav", # convert to wav
-                   "pipe:1"
-                    ]
+        command = ["ffmpeg", "-y",
+                       "-i", input_path,
+                       "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", # normalize volume levels
+                       "-ar", "16000", # standarize to 16 kHz audio (standard for models)
+                       "-ac", "1", # make audio mono
+                       "-f", "wav", # convert to wav
+                       "pipe:1"
+                        ]
 
-    result = subprocess.run(
-        command,
-        input=file_stream.read(),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=True
-    )
-    
+        result = subprocess.run(
+            command,
+            capture_output=True,
+        )
+        if result.returncode != 0:
+            raise ValueError("Could not convert file audio.")
+
     output_io = io.BytesIO(result.stdout)
     output_io.seek(0)
     output_io.name = "audio.wav"
