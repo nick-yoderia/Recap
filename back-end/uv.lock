@@ -263,12 +263,6 @@ wheels = [
 name = "convert"
 version = "0.1.0"
 source = { editable = "apps/convert" }
-dependencies = [
-    { name = "puremagic" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "puremagic" }]
 
 [[package]]
 name = "ctranslate2"
