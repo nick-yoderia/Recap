@@ -14,6 +14,7 @@ def main(
         transcript = sys.stdin.read()
 
     assert transcript is not None
+    typer.echo(f"Summarizing...", err=True)
     title, summary = run(transcript)
     typer.echo(f"# {title}\n")
     typer.echo(summary)

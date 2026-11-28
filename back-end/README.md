@@ -1,35 +1,50 @@
+# Running the back-end for development
 
-### Dependencies
+Run all commands from the `back-end` directory with [uv](https://docs.astral.sh/uv/getting-started/installation/) installed.
 
-1. [Install uv](https://docs.astral.sh/uv/getting-started/installation/)
-2. [Install ollama](https://docs.ollama.com/quickstart)
-
-### Running
-
-If it is your first time running the `back-end` you will need to run:
-```
-cd /recap/back-end
-uv sync
-ollama serve
-ollama pull llama3.2:3b
+```sh
+cd back-end
+uv sync --all-packages
 ```
 
-Once you have done this once you only have to run `uv sync` when new dependencies or new apps are added.
+Re-run `uv sync --all-packages` whenever dependencies or apps are added.
 
-Now, to run an app, in `/back-end` you run:
-```
-uv run <APP_NAME> [args...]
-```
+## Ollama
 
-### Special cases
+Summarizing needs a local [Ollama](https://ollama.com/download) server. Install Ollama, then in a separate terminal run:
 
-`summarize` requires running the ollama local server
-```
+```sh
 ollama serve
 ```
 
-`api` has a unique uv command and requires ollama server for full functionality
+Back in your first terminal, download the model:
+
+```sh
+ollama pull gpt-oss:20b
 ```
-ollama serve
+
+## Database
+
+Create the database tables (only needed once):
+
+```sh
+uv run db
+```
+
+## Running the API
+
+With the Ollama server running:
+
+```sh
 uv run fastapi dev
 ```
+
+## Running an app
+
+Each app can also be run on its own in a CLI for local development:
+
+```sh
+uv run <app-name> [args...]
+```
+
+The apps are `convert`, `transcribe`, `summarize` and `pdfconvert`. See each app's README in `apps/` for details.
