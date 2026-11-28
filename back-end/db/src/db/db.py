@@ -167,6 +167,18 @@ def owns_meeting(conn, owner_id, meeting_id):
     return cursor.fetchone() is not None
 
 
+def get_title(conn, meeting_id):
+    cursor = conn.cursor()
+    
+    cursor.execute("""--sql
+    select title
+    from meeting
+    where id = ?
+    """, (meeting_id,))
+
+    return cursor.fetchone()
+
+
 def get_transcript(conn, meeting_id):
     cursor = conn.cursor()
 

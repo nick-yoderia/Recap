@@ -1,12 +1,14 @@
 from fastapi import FastAPI, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI, UploadFile, Request, Response, HTTPException
+from fastapi.responses import StreamingResponse
 import hashlib
 import secrets
 import convert
 import transcribe
 import summarize
 import db
+import pdfconvert
 from sqlite3 import Connection
 
 
@@ -156,3 +158,29 @@ def get_summary(request: Request, meeting_id: int):
     if summary is None:
         raise HTTPException(status_code=404, detail="Summary not found")
     return {"summary": summary[0]}
+
+@app.get("/api/pdf/{meeting_id}")
+def get_pdf(request: Request, meeting_id: int):
+    token = require_token(request)
+    conn = db.get_conn()
+    try:
+        owner_id = require_owner(token, conn)
+        if not db.owns_meeting(conn, owner_id, meeting_id):
+            raise HTTPException(status_code=404, detail="Meeting not found")
+        summary = db.get_summary(conn, meeting_id)
+        title = db.get_title(conn, meeting_id)
+    finally:
+        conn.close()
+    if summary is None:
+        raise HTTPException(status_code=404, detail="Summary not found")
+    filename = title[0] or f"meeting-{meeting_id}"
+    pdf = pdfconvert.run(summary[0])
+    if pdf:
+        pdf.seek(0)
+        return StreamingResponse(
+            pdf,
+            media_type="application/pdf",
+            headers={"Content-Disposition": f'attachment; filename="{filename}.pdf"'},
+        )
+    else:
+        raise HTTPException(status_code=500, detail="Pdf conversion failed")
