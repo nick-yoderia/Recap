@@ -27,7 +27,7 @@ def init():
                 id integer primary key,
                 owner_id int references owner(id),
                 -- series_id int references series(id)
-                -- title text,
+                title text,
                 -- source_filename text,
                 -- duration_seconds int,
                 status text,
@@ -104,7 +104,7 @@ def save_transcript(conn, meeting_id, full_text, language=None, whisper_model="b
     return cursor.lastrowid
 
 
-def save_summary(conn, meeting_id, overview, llm_model=None):
+def save_summary(conn, meeting_id, title, summary, llm_model=None):
     cursor = conn.cursor()
 
     cursor.execute(
@@ -125,19 +125,28 @@ def save_summary(conn, meeting_id, overview, llm_model=None):
         version = max_version + 1
         cursor.execute("update summaries set is_current = 0 where meeting_id = ? AND is_current = 1", (meeting_id,))
 
+    if title is not None:
+        cursor.execute("""--sql
+        update meeting set title = ? where id = ?
+        """,
+        (title, meeting_id,)
+        )
+
     cursor.execute("""--sql
             insert into summaries (meeting_id, version, is_current, llm_model, overview)
             values (?, ?, 1, ?, ?)
-        """, (meeting_id, version, llm_model, overview))
+        """, 
+        (meeting_id, version, llm_model, summary)
+        )
 
     return cursor.lastrowid
 
 
-def list_meeting(conn, owner_id):
+def get_meetings(conn, owner_id):
     cursor = conn.cursor()
 
     cursor.execute("""--sql
-        select id, status, created_at
+        select title, id
         from meeting
         where owner_id = ?
         order by created_at desc, id desc
@@ -146,14 +155,37 @@ def list_meeting(conn, owner_id):
     return cursor.fetchall()
 
 
-def get_meeting(conn, meeting_id, owner_id):
+def owns_meeting(conn, owner_id, meeting_id):
     cursor = conn.cursor()
 
     cursor.execute("""--sql
-    select id, status, created_at
-    from meeting
-    where id = ? AND owner_id = ?
+        select 1
+        from meeting
+        where id = ? and owner_id = ?
     """, (meeting_id, owner_id))
+
+    return cursor.fetchone() is not None
+
+
+def get_transcript(conn, meeting_id):
+    cursor = conn.cursor()
+
+    cursor.execute("""--sql
+    select full_text
+    from transcripts
+    where meeting_id = ?
+    """, (meeting_id,))
+
+    return cursor.fetchone()
+
+def get_summary(conn, meeting_id):
+    cursor = conn.cursor()
+
+    cursor.execute("""--sql
+    select overview
+    from summaries
+    where meeting_id = ?
+    """, (meeting_id,))
 
     return cursor.fetchone()
 
