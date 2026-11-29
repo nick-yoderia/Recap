@@ -29,7 +29,6 @@ export default function FileUploader({ fileSelect, disabled}) {
     }
 
     const handleDrop = (e)=>{
-        console.log("HANDLE DROP: ",  e.dataTransfer.files[0])
         e.preventDefault()
         const selectedFile = e.dataTransfer.files[0]
    
