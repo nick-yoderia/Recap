@@ -113,7 +113,7 @@ def run_pipeline(request: Request, file: UploadFile):
     finally:
         conn.close()
 
-    return {"meeting_id": meeting_id, "summary": summary, "transcript": text}
+    return {"meeting_id": meeting_id, "summary": summary, "transcript": text, "title": title}
 
 
 @app.get("/api/meetings")

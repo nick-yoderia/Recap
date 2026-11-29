@@ -6,7 +6,7 @@ import pdf from '../images/pdf.svg'
 export default function Sidebar({meeting}) {
 
     return(
-        <div className = 'flex flex-col  min-h-[calc(100dvh-40px)] h-full bg-slate-950'>
+        <div className = 'flex flex-col border-r min-h-[calc(100dvh-40px)] h-full bg-slate-950'>
             <div className = 'w-20 md:w-64'>
                 <div className= "flex justify-between items-center border-b p-3 border-white/20 ">
                     <h2 className= "text-lg  font-bold "> {meeting.title}</h2>

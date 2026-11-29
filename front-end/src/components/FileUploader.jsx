@@ -9,14 +9,12 @@ export default function FileUploader({ fileSelect, disabled}) {
     const handle_click = (e) =>{
         setFile(null)
     }
+
     const handle_change = (e)=> {
-        const selectedFile = uploadRef.current.files[0]
-        setFile(selectedFile)
-        //fileSelect(selectedFile)
-        const curr_file = uploadRef.current.files[0]
-        if(check_file_type(curr_file)){
-            selectedFile ? fileSelect(selectedFile) : 
-            
+        const curr_file = e.target.files[0]
+
+        if(curr_file && check_file_type(curr_file)){
+            fileSelect(curr_file)
             setFile(curr_file)
         }
         else {
@@ -27,24 +25,21 @@ export default function FileUploader({ fileSelect, disabled}) {
     }
     
     const handleDragOver = (e)=>{
-        // because by default blocks for safety 
         e.preventDefault()
-        const curr_file = (e.dataTransfer.files[0])
-        if(check_file_type(curr_file))
-            setFile((e.dataTransfer.files[0]))
-        else {
-            alert("Error: Invalid File")
-            setFile(null)
-        }
-           
     }
 
     const handleDrop = (e)=>{
         e.preventDefault()
-
         const selectedFile = e.dataTransfer.files[0]
-        setFile(selectedFile)
-        //fileSelect(selectedFile)
+   
+        if(selectedFile && check_file_type(selectedFile)){
+            fileSelect(selectedFile)
+            setFile(selectedFile)
+        }
+        else {
+            alert("Error: Invalid File")
+            setFile(null)
+        }
     }
 
     const check_file_type = (curr_file) => {
@@ -58,12 +53,10 @@ export default function FileUploader({ fileSelect, disabled}) {
                     cursor-pointer max-h-[45vh] h-full bg-slate-900'
 
             onClick={()=> uploadRef.current.click()}
-
             onDragOver={handleDragOver}
             // user dropped a file 
             onDrop={handleDrop}
             onDragLeave={() => setIsDragOver(false)}
-
         >
             <input 
                 ref={uploadRef} type='file' 
@@ -73,17 +66,13 @@ export default function FileUploader({ fileSelect, disabled}) {
                 onChange={handle_change}
                 onClick={handle_click}
             />
-
             <h2 
             className='text-center flex flex-col place-content-center'>{file&&file.name || 'Choose a file or drag & drop it here'}
                <div className='flex flex-col  text-white/50  text-center'>
                     Audio and video formats (e.g., MP3, WAV, MP4, MOV)                   
                 </div>
             </h2>
-          
-
         </div>
-
     )
 }
 

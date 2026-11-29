@@ -1,5 +1,5 @@
 import Sidebar from "../components/SideBar"
-
+import Markdown from 'react-markdown';
 import { useLocation } from "react-router-dom";
 
 export default function Summary() {
@@ -11,23 +11,17 @@ export default function Summary() {
                 <div className=''>
                     <Sidebar meeting={meeting}/>
                 </div>
-            
-
-                <div className='md:text-bold w-full max-w-360 '>
+                <div className='md:text-bold w-full max-w-9/12'>
                     <h1 className = 'flex flex-col p-5 text-4xl font-bold text-center '> 
-                            {display.title}
+                        {display.title}
                     </h1>
-                    <div className=' overflow-auto scrollbar-thin scrollbar-thumb-slate-800 h-fit border-t border-b border-l border-slate-800 sm:max-h-[calc(100dvh-170px)]   sm:h-fit 
-                        text-1xl p-3 text-md'>
-                    
-
-                        <div className = 'text-lg whitespace-pre-wrap'>
-                            {display.content}    
+                    <div className=' overflow-auto scrollbar-thin scrollbar-thumb-slate-800 h-fit border-t border-b border-l border-slate-800 
+                    sm:max-h-[calc(100dvh-170px)] sm:h-fit text-1xl p-3 text-md'>
+                        <div className = 'text-lg prose prose-invert'>
+                            <Markdown>{display.content}</Markdown>
                         </div>               
                     </div>
-                </div>
-           
-          
+                </div>          
         </div> 
     )
 }

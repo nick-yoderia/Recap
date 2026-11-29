@@ -4,14 +4,31 @@ import RecapDisplayBox from "../components/RecapDisplayBox"
 import LoadingStatus from '../components/LoadingStatus'
 import {Link} from 'react-router-dom'
 import {uploadFile} from '../axios/uploadFile'
+import {fetchMeetings} from '../axios/fetchMeetings'
 import {useRef, useState} from "react" 
 import { useNavigate } from 'react-router-dom';
+import { useEffect } from 'react'
+
 
 export default function UploadScreen () {
   const navigate = useNavigate();
-
-  const [loading, isLoading] = useState(null) 
+  const [loading, isLoading] = useState(true) 
   const [file, setFile] = useState(null)
+  const [meetings, setMeetings] = useState(null)
+
+  useEffect(() => {
+      const getMeetings = async () => {
+          try {
+              const result = await fetchMeetings()
+              setMeetings(result)
+          } catch (error) {
+              console.log(error);
+          } finally {
+              isLoading(false);
+          }
+      };
+      getMeetings();
+  }, []);
 
   const handleUpload = async () => {
     try {
@@ -24,7 +41,7 @@ export default function UploadScreen () {
         navigate ('/Summary', 
           {state: 
             { meeting: 
-              {title: file ? file.name : "filename", summary: result.summary, transcript: result.transcript}, 
+              {title: result.title, summary: result.summary, transcript: result.transcript}, 
             display: {content: result.summary, title:'Summary'} 
             } 
           }
@@ -37,7 +54,7 @@ export default function UploadScreen () {
     }
   };
 
-  const meetings = []
+  
     return (
     <div className = 'w-screen max-w-360 mx-auto'>
      
@@ -70,10 +87,9 @@ export default function UploadScreen () {
                 My Recaps
               </div>
             </div>
-
-        
-            <div className = 'md:overflow-hidden '>
-                <RecapDisplayBox meetings = {meetings} />
+       
+            <div className = 'md:overflow-hidden'>
+                <RecapDisplayBox meetings = {meetings}/>
             </div>   
           </div>
         </div>

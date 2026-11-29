@@ -1,49 +1,45 @@
+import {getMeetingTranscript} from '../axios/fetchMeetings'
+import {getMeetingSummary} from '../axios/fetchMeetings'
+import { useNavigate } from 'react-router-dom';
 
 export default function RecapDisplayBox ({ meetings }){
-
+    const navigate = useNavigate();
+    const handleClick = async (id, title) => {
+        try {          
+            const transcript = await getMeetingTranscript(id);
+            const summary = await getMeetingSummary(id); 
+            navigate ('/Summary', 
+              {state: 
+                {meeting: 
+                {title: title, summary: summary.summary, transcript: transcript.transcript}, 
+                display: {content: summary.summary, title:'Summary'} 
+                } 
+              }
+            )
+        } catch (error) {
+            console.error(error);
+        } 
+      };
     
-    if (meetings.length ===  0 || !meetings){
-
-           return (<div className="text-white bg-slate-900 border-[0.25px] border-white/20
+    if (!meetings|| meetings.length ===  0){
+           return (
+                <div className="text-white bg-slate-900 border-[0.25px] border-white/20
                     hover:opacity-85 p-5 flex flex-col">
-
-                    <div className="flex flex-row">
-                            No recaps yet... 
-                    </div>
-                
+                    <div className="flex flex-row"> No recaps yet... </div>
                 </div>
            )
     }
        
-   
     return (
-        
         <>
-            {mettings().map((meeting) => (
-
-                <div key={meeting.key} className="text-white bg-slate-900 border-[0.25px] border-white/20
+            { meetings.map((meeting) => (
+                <div key={meeting.id} className="text-white bg-slate-900 border-[0.25px] border-white/20
                 hover:opacity-85 p-5 flex flex-col "
-
-                onClick = {()=> console.log("Send GET request for meeting ", meeting.title)}
+                onClick={() => handleClick(meeting.id, meeting.title)}
                 >
-                    <div className="flex flex-row">
-                        { meeting.title }
-                    </div>
-
-                    <div className="flex">
-                        { meeting.date }
-                    </div>
-        
-                    <div className = 'flex flex-row justify-between'>
-                        Status: {meeting.status}
-                        <button className = 'flex  text-xs place-content-end outline-1 rounded-2xl'>
-                            <span className = 'text-center p-2' >
-                                Delete
-                            </span>
-                        </button>
-                    </div> 
-                </div>
-            ))}     
+                    <div className="flex flex-row sm: text-lg"> { meeting.title } </div>
+                </div>))
+            }     
         </>
     )
 }
