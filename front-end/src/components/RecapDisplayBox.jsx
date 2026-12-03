@@ -11,7 +11,7 @@ export default function RecapDisplayBox ({ meetings }){
             navigate ('/Summary', 
               {state: 
                 {meeting: 
-                {title: title, summary: summary.summary, transcript: transcript.transcript}, 
+                {id: id, title: title, summary: summary.summary, transcript: transcript.transcript},
                 display: {content: summary.summary, title:'Summary'} 
                 } 
               }
