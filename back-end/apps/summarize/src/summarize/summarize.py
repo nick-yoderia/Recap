@@ -31,7 +31,23 @@ class Summarize():
                 Using em-dashes in your summary
             
             Format:
-                The resulting summary should be in a markdown format
+                The resulting summary should be in basic CommonMark markdown.
+                The display only supports these elements, so use only these:
+                    - Headings (#, ##, ###)
+                    - Paragraphs
+                    - Bold (**text**) and italics (*text*)
+                    - Bulleted lists (-) and numbered lists (1.), including nested lists
+                    - Blockquotes (>)
+                    - Inline code (`code`)
+                    - Horizontal rules (---)
+
+                Never use any of these, because they will not display correctly:
+                    - Tables (no | pipe | syntax). Use a list or headings with bullets instead.
+                    - Strikethrough (~~text~~)
+                    - Task list checkboxes (- [ ] or - [x]). Use a plain bulleted list for action items.
+                    - Footnotes
+                    - HTML tags of any kind
+                    - Emoji shortcodes (:smile:)
             """
 
     def generate_summary(self, transcript):
