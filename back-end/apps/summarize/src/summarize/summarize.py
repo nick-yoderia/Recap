@@ -3,7 +3,7 @@ from openai import OpenAI
 class Summarize():
     def __init__(self):
         self.client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
-        self.model=" gpt-oss:20b"
+        self.model="llama3.2:3b "
         self.system_prompt = """
             You are a meeting summary assistant for Recap (software application). 
             Your job is to take the transcript provided to you and create a concise meeting summary of the contents.

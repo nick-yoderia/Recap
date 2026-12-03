@@ -3,6 +3,7 @@ import homepage from "../images/homepage.png"
 import new_summary from '../images/new_summary.svg'
 import summary from '../images/summary.svg'
 import pdf from '../images/pdf.svg'
+import {exportPdf} from '../axios/exportPdf'
 export default function Sidebar({meeting}) {
 
     return(
@@ -28,7 +29,7 @@ export default function Sidebar({meeting}) {
                             </Link>    
                         </li>
 
-                        <li className='flex items-center p-4 hover:bg-gray-700  rounded-2xl cursor-pointer' onClick ={ () => alert("Send request for PDf")}>
+                        <li className='flex items-center p-4 hover:bg-gray-700  rounded-2xl cursor-pointer' onClick ={ () => exportPdf(meeting.id, meeting.title).catch(() => alert("PDF export failed"))}>
                             <img src={pdf} className='size-6 shrink-0 object-contain'/>
                              <span className = 'ml-4 md:block'>Export to PDF</span>
                         </li>

@@ -41,7 +41,7 @@ export default function UploadScreen () {
         navigate ('/Summary', 
           {state: 
             { meeting: 
-              {title: result.title, summary: result.summary, transcript: result.transcript}, 
+              {id: result.meeting_id, title: result.title, summary: result.summary, transcript: result.transcript},
             display: {content: result.summary, title:'Summary'} 
             } 
           }
